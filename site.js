@@ -29,48 +29,66 @@ demoTrigger.addEventListener('click', () => {
 });
 demoTrigger.hidden = false;
 
-// Arm reveals below the fold. Reset only after scrolling well above a section.
+// Measure untransformed positions so the animation never shifts its own trigger.
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 function setupReveals() {
-  if (motion.matches || !('IntersectionObserver' in window)) return;
-  const targets = new Set();
-  function group(selector, direction, stagger = 0) {
-    document.querySelectorAll(selector).forEach((el, i) => {
-      el.dataset.reveal = direction;
-      el.style.setProperty('--delay', (i * stagger) + 'ms');
-      targets.add(el);
+  if (motion.matches) return;
+  const targets = [];
+  function group(selector, effect, step = 0) {
+    document.querySelectorAll(selector).forEach((el, index) => {
+      el.dataset.reveal = effect;
+      targets.push({ el, stagger: step * index });
     });
   }
   group('.film-video', 'screen');
-  group('.logos li', 'rise', 85);
+  group('.logos li', 'rise', .025);
   group('.intro > div, .portrait, .media > div, .booking .split > div:first-child', 'left');
   group('.intro > p, .portrait + div, .book-media + div, .interview, .contact', 'right');
-  group('.topics article', 'card', 150);
+  group('.topics article', 'card', .055);
   group('.testimonials h2', 'rise');
-  group('.quotes figure', 'rise', 140);
+  group('.quotes figure', 'rise', .055);
   group('.book-media', 'book');
 
-  const enter = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) entry.target.classList.remove('waiting');
+  let frame, height, limit;
+  function render() {
+    frame = 0;
+    const y = window.scrollY;
+    for (const target of targets) {
+      const progress = Math.min(1, Math.max(0, (y - target.start) / target.distance));
+      if (progress === target.progress) continue;
+      target.progress = progress;
+      // Ease toward the resting position without adding any time-based lag.
+      target.el.style.setProperty('--remaining', (1 - progress) ** 2);
     }
-  }, {rootMargin: '0px 0px -60px 0px'});
-  const reset = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting && entry.boundingClientRect.top > innerHeight)
-        entry.target.classList.add('waiting');
-    }
-  }, {rootMargin: '100000px 0px 180px 0px'});
-  for (const el of targets) {
-    if (el.getBoundingClientRect().top >= innerHeight * .65) el.classList.add('waiting');
-    enter.observe(el);
-    reset.observe(el);
   }
+  function measure() {
+    height = window.innerHeight;
+    limit = document.documentElement.scrollHeight - height;
+    for (const target of targets) {
+      let top = 0;
+      for (let node = target.el; node; node = node.offsetParent) top += node.offsetTop;
+      const stagger = innerWidth <= 700 && !target.el.matches('.logos li') ? 0 : target.stagger;
+      const end = Math.min(limit, top - height * (.59 - stagger));
+      target.start = Math.min(end - 1, top - height * (1 - stagger));
+      target.distance = end - target.start;
+    }
+    schedule();
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+  const observer = new ResizeObserver(measure);
+  observer.observe(document.body);
+  window.addEventListener('resize', measure);
+  window.addEventListener('scroll', schedule, { passive: true });
+  measure();
   return () => {
-    enter.disconnect();
-    reset.disconnect();
-    for (const el of targets) {
-      el.classList.remove('waiting');
+    observer.disconnect();
+    window.removeEventListener('scroll', schedule);
+    window.removeEventListener('resize', measure);
+    cancelAnimationFrame(frame);
+    for (const { el } of targets) {
+      el.style.removeProperty('--remaining');
       delete el.dataset.reveal;
     }
   };
