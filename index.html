@@ -7,7 +7,7 @@
 <title>Darrell “Flash” Gordon | Unofficial Design Preview</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=motion1"><script src="site.js?v=motion1" defer></script>
+<link rel="stylesheet" href="styles.css?v=motion1"><script src="site.js?v=preview2" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +71,15 @@
 
 <section id="booking" class="booking"><div class="section wrap split">
 <div><p class="eyebrow">Speaking inquiries</p><h2>Let’s talk about<br><em>your event.</em></h2><p>Tell Flash who will be in the room and what you want them to walk away with.</p><a href="https://www.darrellflashgordon.com/contact-8" class="official">For a live inquiry, use Flash’s current contact page</a></div>
-<form id="booking-form" class="contact"><div class="field-pair"><label>Name<input name="name" autocomplete="name" required></label><label>Work email<input name="email" type="email" autocomplete="email" required></label></div><div class="field-pair"><label>Organization<input name="organization" autocomplete="organization" required></label><label>Event date<input name="date" type="date"></label></div><label>Talk of interest<select name="talk" id="talk"><option value="">Not sure yet</option><option>Making change stick</option><option>Building a championship team</option><option>Changing workplace culture</option></select></label><label>What should Flash know about your event?<textarea name="details" rows="4"></textarea></label><button type="submit" class="btn red">Preview Inquiry</button><p class="form-note" role="status" id="form-status">Design preview. This form doesn’t send or store information.</p></form>
+<div class="contact" role="group" aria-label="Sample speaking inquiry" aria-describedby="demo-note">
+<p class="form-note" id="demo-note">Sample details only. To book Flash, use his official contact page.</p>
+<div class="field-pair"><label>Name<input type="text" value="Jordan Lee" readonly></label><label>Work email<input type="text" value="jordan@example.com" readonly></label></div>
+<div class="field-pair"><label>Organization<input type="text" value="Sample Organization" readonly></label><label>Event date<input type="text" value="To be confirmed" readonly></label></div>
+<label>Talk of interest<select id="talk"><option value="">Not sure yet</option><option>Making change stick</option><option>Building a championship team</option><option>Changing workplace culture</option></select></label>
+<label>What should Flash know about your event?<textarea rows="4" readonly>Sample: A leadership event for a team navigating change.</textarea></label>
+<button id="preview-inquiry" type="button" class="btn red" hidden>Preview Inquiry</button>
+<p class="form-note" role="status" id="form-status">This preview doesn’t send or store information.</p>
+</div>
 </div></section></main>
 <footer class="footer"><div class="wrap"><a class="brand" href="#top">DARRELL <em>“FLASH”</em> GORDON</a><div><a href="#speaking">Speaking</a><a href="#book">Book</a><a href="https://www.linkedin.com/in/darrellflashgordon/">LinkedIn</a></div><small>© Darrell Gordon · Unofficial design preview</small></div></footer>
 </body></html>

@@ -23,10 +23,11 @@ player.addEventListener('play', () => { play.hidden = true; });
 document.querySelectorAll('[data-topic]').forEach(link => link.addEventListener('click', () => {
   document.querySelector('#talk').value = link.dataset.topic;
 }));
-document.querySelector('#booking-form').addEventListener('submit', event => {
-  event.preventDefault();
+const demoTrigger = document.querySelector('#preview-inquiry');
+demoTrigger.addEventListener('click', () => {
   document.querySelector('#form-status').textContent = 'Preview complete. Nothing was sent or saved.';
 });
+demoTrigger.hidden = false;
 
 // Animate each section once when it enters view; never hide it while waiting.
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
