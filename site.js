@@ -27,3 +27,27 @@ document.querySelector('#booking-form').addEventListener('submit', event => {
   event.preventDefault();
   document.querySelector('#form-status').textContent = 'Preview complete. Nothing was sent or saved.';
 });
+
+// Animate each section once when it enters view; never hide it while waiting.
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
+  const active = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (motion.matches || entry.target.matches(':focus-within')) continue;
+      const effect = entry.target.animate(
+        [{ opacity: 0.62, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 440, easing: 'cubic-bezier(.2,.65,.3,1)' },
+      );
+      active.add(effect);
+      effect.finished.then(() => active.delete(effect), () => active.delete(effect));
+    }
+  }, { threshold: 0.1 });
+  document.querySelectorAll('#speaking .intro, #speaking .topics article, #testimonials h2, .quotes figure, #about .portrait, #book .book-media, #media .interview, #booking .split > div')
+    .forEach(element => observer.observe(element));
+  motion.addEventListener?.('change', event => {
+    if (event.matches) for (const effect of active) effect.cancel();
+  });
+}
