@@ -29,38 +29,54 @@ demoTrigger.addEventListener('click', () => {
 });
 demoTrigger.hidden = false;
 
-// Animate each section once when it enters view; never hide it while waiting.
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
-  const active = new Set();
-  const observer = new IntersectionObserver(entries => {
-    const rows = new Map();
+// Arm reveals below the fold. Reset only after scrolling well above a section.
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+function setupReveals() {
+  if (motion.matches || !('IntersectionObserver' in window)) return;
+  const targets = new Set();
+  function group(selector, direction, stagger = 0) {
+    document.querySelectorAll(selector).forEach((el, i) => {
+      el.dataset.reveal = direction;
+      el.style.setProperty('--delay', (i * stagger) + 'ms');
+      targets.add(el);
+    });
+  }
+  group('.film-video', 'screen');
+  group('.logos li', 'rise', 85);
+  group('.intro > div, .portrait, .media > div, .booking .split > div:first-child', 'left');
+  group('.intro > p, .portrait + div, .book-media + div, .interview, .contact', 'right');
+  group('.topics article', 'card', 150);
+  group('.testimonials h2', 'rise');
+  group('.quotes figure', 'rise', 140);
+  group('.book-media', 'book');
+
+  const enter = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      if (motion.matches || entry.target.matches(':focus-within')) continue;
-      const el = entry.target;
-      // Stagger siblings only when they enter on the same row.
-      const row = Math.round(entry.boundingClientRect.top);
-      const delay = rows.get(row) || 0;
-      rows.set(row, delay + 85);
-      let from = { opacity: .25, transform: 'translateY(32px)' };
-      if (el.matches('.portrait, .interview, .film-video')) {
-        from = { clipPath: 'inset(0 0 24% 0)', opacity: .55 };
-      } else if (el.matches('.book-media img')) {
-        from = { transform: 'translateY(26px) rotate(-6deg) scale(.9)', opacity: .4 };
-      }
-      const effect = el.animate(
-        [from, from.clipPath ? { opacity: 1, clipPath: 'inset(0)' } : { opacity: 1, transform: 'none' }],
-        { duration: 720, delay, fill: 'backwards', easing: 'cubic-bezier(.18,.75,.22,1)' },
-      );
-      active.add(effect);
-      effect.finished.then(() => active.delete(effect), () => active.delete(effect));
+      if (entry.isIntersecting) entry.target.classList.remove('waiting');
     }
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.film-video, .logos li, #speaking .intro, #speaking .topics article, #testimonials h2, .quotes figure, #about .portrait, #about .portrait + div, #book .book-media img, #book .book-media + div, #media > div, #media .interview, #booking .split > div')
-    .forEach(element => observer.observe(element));
-  motion.addEventListener?.('change', event => {
-    if (event.matches) for (const effect of active) effect.cancel();
-  });
+  }, {rootMargin: '0px 0px -60px 0px'});
+  const reset = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting && entry.boundingClientRect.top > innerHeight)
+        entry.target.classList.add('waiting');
+    }
+  }, {rootMargin: '100000px 0px 180px 0px'});
+  for (const el of targets) {
+    if (el.getBoundingClientRect().top >= innerHeight * .65) el.classList.add('waiting');
+    enter.observe(el);
+    reset.observe(el);
+  }
+  return () => {
+    enter.disconnect();
+    reset.disconnect();
+    for (const el of targets) {
+      el.classList.remove('waiting');
+      delete el.dataset.reveal;
+    }
+  };
 }
+let clearReveals = setupReveals();
+motion.addEventListener?.('change', () => {
+  clearReveals?.();
+  clearReveals = setupReveals();
+});

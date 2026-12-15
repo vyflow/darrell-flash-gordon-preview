@@ -36,7 +36,7 @@
   .hero .actions{animation-delay:.41s}
   .hero .eyebrow:before{transform-origin:left;animation:draw .65s ease-out both}
   .play{animation:ring 1.5s .7s ease-out 2}
-  .btn,.topics article,.play,.interview img,.book-media img{
+  .btn,.play,.interview img,.book-media img{
     transition:translate .25s,scale .45s,opacity .22s,background-color .2s,border-color .2s
   }
   @media(hover:hover){
@@ -60,3 +60,28 @@
 @keyframes settle{from{scale:1.08}to{scale:1}}
 @keyframes arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes ring{from{box-shadow:0 0 0 0 #db3a27aa}to{box-shadow:0 0 0 22px #db3a2700}}
+
+@media screen and (prefers-reduced-motion:no-preference){
+  main{overflow-x:clip}
+  [data-reveal]{
+    --ease:cubic-bezier(.16,.82,.22,1);
+    --start:translateY(82px);
+    transition:opacity .66s ease var(--delay),transform 1s var(--ease) var(--delay),
+      clip-path 1s var(--ease),translate .25s,border-color .2s;
+  }
+  [data-reveal="left"]{--start:translateX(-9vw) rotate(-2deg)}
+  [data-reveal="right"]{--start:translateX(9vw) rotate(2deg)}
+  [data-reveal="screen"]{--start:scale(.78);clip-path:inset(0)}
+  [data-reveal="screen"].waiting{clip-path:inset(20% 0)}
+  [data-reveal="card"]{--start:perspective(950px) translateY(90px) rotateX(12deg) scale(.92);transform-origin:center bottom}
+  [data-reveal="book"]{--start:perspective(1100px) translateX(-8vw) rotateY(-32deg) scale(.72)}
+  [data-reveal].waiting{opacity:0;transform:var(--start);transition:none}
+  [data-reveal]:focus-within{opacity:1;transform:none;clip-path:none;transition:none}
+  .book-media:not(.waiting) img{animation:float-book 5s ease-in-out 1s 1}
+  @media(max-width:700px){
+    [data-reveal="card"],.quotes [data-reveal]{--delay:0ms!important;--start:translateY(62px) scale(.94)}
+    [data-reveal="left"]{--start:translateX(-16vw)}
+    [data-reveal="right"]{--start:translateX(16vw)}
+  }
+}
+@keyframes float-book{0%,100%{transform:none}50%{transform:translateY(-18px) rotate(-3deg)}}
